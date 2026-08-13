@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="html_editor.HtmlField" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('h-100')]" position="inside">
+            <button t-if="shouldShowAiButton"
+                class="btn btn-secondary btn-sm position-absolute end-0 top-0 m-2 o_ai_html_btn"
+                style="z-index: 10; border-radius: 4px; border: 1px solid #dee2e6;"
+                title="AI Copywriter"
+                t-on-click="onAiDescriptionOpen">
+                <i class="fa fa-pencil me-1"/>AI
+            </button>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.tv.chatgpt</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='integration']" position="inside">
+                <setting string="ChatGPT / OpenAI AI Copywriter" help="Configure AI parameters for description rewriting">
+                    <div class="content-group">
+                        <div class="mt16 row">
+                            <label for="openai_api_key" class="col-4 col-lg-4 o_light_label"/>
+                            <div class="col-8 col-lg-8">
+                                <field name="openai_api_key" password="True" placeholder="sk-..."/>
+                            </div>
+                        </div>
+                        <div class="mt16 row">
+                            <label for="openai_model" class="col-4 col-lg-4 o_light_label"/>
+                            <div class="col-8 col-lg-8">
+                                <field name="openai_model" placeholder="gpt-4o-mini"/>
+                            </div>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,108 @@
+/* AI Copywriter Modal Styling */
+.o_ai_copywriter_modal .modal-content {
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.o_ai_copywriter_modal .modal-header {
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.2rem 1.5rem;
+}
+
+.o_ai_copywriter_modal .modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.o_ai_copywriter_container {
+    padding: 0.5rem;
+}
+
+.o_ai_modes_buttons .btn {
+    border-radius: 6px;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+    border: 1px solid #17a2b8 !important;
+    background-color: transparent;
+    color: #17a2b8 !important;
+}
+
+.o_ai_modes_buttons .btn:hover {
+    background-color: #17a2b8;
+    color: #ffffff !important;
+}
+
+.o_ai_modes_buttons .btn.active {
+    background-color: #17a2b8 !important;
+    color: #ffffff !important;
+}
+
+.o_ai_suggestions_area {
+    transition: min-height 0.2s ease;
+    min-height: 220px;
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ced4da !important;
+    border-radius: 8px !important;
+}
+
+.o_ai_suggestion_item {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    background-color: #ffffff;
+    color: #495057;
+    border: 1px solid #dee2e6 !important;
+    border-radius: 6px !important;
+}
+
+.o_ai_suggestion_item:hover {
+    border-color: #17a2b8 !important;
+    background-color: #f8f9fa;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.o_ai_suggestion_item.selected {
+    border-color: #17a2b8 !important;
+    background-color: rgba(23, 162, 184, 0.08) !important;
+    color: #117a8b;
+    font-weight: 500;
+}
+
+.o_ai_loading {
+    border-radius: 8px;
+    backdrop-filter: blur(2px);
+}
+
+.o_ai_copywriter_modal .modal-footer {
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 1.5rem;
+}
+
+/* AI Button Hover/Focus-within Visibility Control */
+.o_ai_description_btn, .o_ai_html_btn {
+    opacity: 0 !important;
+    transition: opacity 0.2s ease-in-out !important;
+    pointer-events: none !important;
+}
+
+.o_field_widget:hover .o_ai_description_btn,
+.o_field_widget:focus-within .o_ai_description_btn,
+.o_field_widget .o_ai_description_btn:focus,
+.o_field_widget .o_ai_description_btn:hover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.h-100:hover .o_ai_html_btn,
+.h-100:focus-within .o_ai_html_btn,
+.h-100 .o_ai_html_btn:focus,
+.h-100 .o_ai_html_btn:hover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
