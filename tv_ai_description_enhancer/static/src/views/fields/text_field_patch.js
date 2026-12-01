@@ -1,33 +1,17 @@
-/** @odoo-module **/
-
 import { patch } from "@web/core/utils/patch";
 import { TextField } from "@web/views/fields/text/text_field";
 import { CharField } from "@web/views/fields/char/char_field";
 import { HtmlField } from "@html_editor/fields/html_field";
 import { useService } from "@web/core/utils/hooks";
-import { AiCopywriterDialog } from "../../components/ai_copywriter_dialog/ai_copywriter_dialog";
-import { onMounted, onWillUnmount, onPatched, useState } from "@odoo/owl";
-
-// Helper function to find the input/textarea or editable element in a component
-function getEditableElement(component) {
-    if (!component.el) {
-        return null;
-    }
-    if (component.el.tagName === 'INPUT' || component.el.tagName === 'TEXTAREA' || component.el.getAttribute('contenteditable') === 'true') {
-        return component.el;
-    }
-    return component.el.querySelector('.odoo-editor-editable') || 
-           component.el.querySelector('[contenteditable="true"]') ||
-           component.el.querySelector('textarea') || 
-           component.el.querySelector('input');
-}
+import { AiCopywriterDialog } from "@tv_ai_description_enhancer/components/ai_copywriter_dialog/ai_copywriter_dialog";
+import { onMounted, onPatched, onWillUnmount, proxy } from "@odoo/owl";
 
 // Helper function to get text content from input or contenteditable element
 function getElementText(element) {
     if (!element) {
         return "";
     }
-    return ('value' in element ? element.value : element.textContent) || "";
+    return ("value" in element ? element.value : element.textContent) || "";
 }
 
 // Helper function to clean HTML tags and HTML entities (like &nbsp;)
@@ -35,53 +19,63 @@ function cleanHtmlText(html) {
     if (!html) {
         return "";
     }
-    const str = typeof html === 'string' ? html : html.toString();
+    const str = typeof html === "string" ? html : html.toString();
     return str
-        .replace(/<[^>]*>/g, '') // remove HTML tags
-        .replace(/&nbsp;/gi, '') // remove &nbsp;
-        .replace(/&#160;/gi, '') // remove &#160;
-        .replace(/\u00a0/g, '') // remove non-breaking spaces
+        .replace(/<[^>]*>/g, "") // remove HTML tags
+        .replace(/&nbsp;/gi, "") // remove &nbsp;
+        .replace(/&#160;/gi, "") // remove &#160;
+        .replace(/ /g, "") // remove non-breaking spaces
         .trim();
 }
 
-// Helper hook to register event listener for input/typing to trigger reactive re-render
-function useAiButtonBehavior(component, getValueText) {
-    component.aiState = useState({
+/**
+ * Listen to the typing in the field editable element, so the AI button is
+ * shown/hidden while typing (before the value is committed to the record).
+ *
+ * Since Odoo 20 (OWL 3) components have no `el`: the editable element is given
+ * by `getEditableElement` (the field's own ref / editor).
+ */
+function useAiButtonBehavior(component, getEditableElement) {
+    component.aiState = proxy({
         typedLength: 0,
     });
+    let listenedEl = null;
+    let cleanup = null;
 
-    const setupListener = () => {
-        if (component._cleanupInputListener) {
+    component._aiSetupListener = () => {
+        const editableEl = getEditableElement();
+        if (editableEl === listenedEl) {
             return;
         }
-        const editableEl = getEditableElement(component);
-        if (editableEl) {
-            const handleInput = () => {
-                const text = getValueText ? getValueText(component, editableEl) : getElementText(editableEl);
-                component.aiState.typedLength = cleanHtmlText(text).length;
-            };
-            editableEl.addEventListener("input", handleInput);
-            component._cleanupInputListener = () => {
-                if (editableEl) {
-                    editableEl.removeEventListener("input", handleInput);
-                }
-            };
+        cleanup?.();
+        cleanup = null;
+        listenedEl = editableEl;
+        if (!editableEl) {
+            return;
         }
+        const handleInput = () => {
+            component.aiState.typedLength = cleanHtmlText(getElementText(editableEl)).length;
+        };
+        editableEl.addEventListener("input", handleInput);
+        cleanup = () => editableEl.removeEventListener("input", handleInput);
     };
 
-    onMounted(() => {
-        setupListener();
-    });
+    onMounted(() => component._aiSetupListener());
+    onPatched(() => component._aiSetupListener());
+    onWillUnmount(() => cleanup?.());
+}
 
-    onPatched(() => {
-        setupListener();
-    });
-
-    onWillUnmount(() => {
-        if (component._cleanupInputListener) {
-            component._cleanupInputListener();
-        }
-    });
+function shouldShowAiButton(component, editableEl) {
+    if (component.props.readonly) {
+        return false;
+    }
+    // read the typed length to re-render when the user types
+    component.aiState.typedLength;
+    if (editableEl) {
+        return !!cleanHtmlText(getElementText(editableEl));
+    }
+    const val = component.props.record.data[component.props.name];
+    return !!(val && cleanHtmlText(val));
 }
 
 // Patch the standard Multiline Text Field (web.TextField)
@@ -89,19 +83,11 @@ patch(TextField.prototype, {
     setup() {
         super.setup();
         this.dialog = useService("dialog");
-        useAiButtonBehavior(this);
+        useAiButtonBehavior(this, () => this.textareaRef());
     },
 
     get shouldShowAiButton() {
-        if (this.props.readonly) {
-            return false;
-        }
-        const editableEl = getEditableElement(this);
-        if (editableEl) {
-            return !!cleanHtmlText(getElementText(editableEl));
-        }
-        const val = this.props.record.data[this.props.name];
-        return !!(val && cleanHtmlText(val));
+        return shouldShowAiButton(this, this.textareaRef());
     },
 
     onAiDescriptionOpen() {
@@ -112,7 +98,7 @@ patch(TextField.prototype, {
                 this.props.record.update({ [this.props.name]: newValue });
             },
         });
-    }
+    },
 });
 
 // Patch the standard Single Line Char Field (web.CharField)
@@ -120,19 +106,14 @@ patch(CharField.prototype, {
     setup() {
         super.setup();
         this.dialog = useService("dialog");
-        useAiButtonBehavior(this);
+        useAiButtonBehavior(this, () => this.input());
     },
 
     get shouldShowAiButton() {
-        if (this.props.readonly || this.props.isPassword) {
+        if (this.props.isPassword) {
             return false;
         }
-        const editableEl = getEditableElement(this);
-        if (editableEl) {
-            return !!cleanHtmlText(getElementText(editableEl));
-        }
-        const val = this.props.record.data[this.props.name];
-        return !!(val && cleanHtmlText(val));
+        return shouldShowAiButton(this, this.input());
     },
 
     onAiDescriptionOpen() {
@@ -143,7 +124,7 @@ patch(CharField.prototype, {
                 this.props.record.update({ [this.props.name]: newValue });
             },
         });
-    }
+    },
 });
 
 // Patch the standard HTML Field (html_editor.HtmlField)
@@ -151,21 +132,18 @@ patch(HtmlField.prototype, {
     setup() {
         super.setup();
         this.dialog = useService("dialog");
-        useAiButtonBehavior(this, (comp, el) => {
-            return getElementText(el);
-        });
+        useAiButtonBehavior(this, () => this.editor?.editable);
+    },
+
+    onEditorLoad(editor) {
+        const res = super.onEditorLoad(...arguments);
+        // the editor is loaded after the field is mounted
+        this._aiSetupListener?.();
+        return res;
     },
 
     get shouldShowAiButton() {
-        if (this.props.readonly) {
-            return false;
-        }
-        const editableEl = getEditableElement(this);
-        if (editableEl) {
-            return !!cleanHtmlText(getElementText(editableEl));
-        }
-        const val = this.props.record.data[this.props.name];
-        return !!(val && cleanHtmlText(val));
+        return shouldShowAiButton(this, this.editor?.editable);
     },
 
     onAiDescriptionOpen() {
@@ -177,9 +155,10 @@ patch(HtmlField.prototype, {
                 // Force sync update to the editor DOM element if active
                 if (this.editor) {
                     this.editor.editable.innerHTML = newValue;
-                    this.editor.shared.history?.addStep();
+                    // `history.addStep` is named `history.commit` since Odoo 20
+                    this.editor.shared.history?.commit();
                 }
             },
         });
-    }
+    },
 });

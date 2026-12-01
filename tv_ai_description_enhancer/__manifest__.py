@@ -5,7 +5,7 @@
 
 {
     'name': 'AI Copywriter / Description Enhancer',
-    'version': '19.0.1.0',
+    'version': '20.0.1.0',
     'category': 'Productivity',
     'summary': 'Enhance Char, Text, and HTML fields with AI-powered copy suggestions using OpenAI ChatGPT',
     'description': """
@@ -27,10 +27,11 @@ Key Features:
     'depends': [
         'base_setup',
         'web',
+        'html_editor',
     ],
     'data': [
-        'security/ir.model.access.csv',
         'views/res_config_settings_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

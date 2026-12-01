@@ -3,12 +3,12 @@
     <!-- Inherit web.TextField to append AI Copywriter button -->
     <t t-inherit="web.TextField" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_field_input_buttons')]" position="inside">
-            <button t-if="shouldShowAiButton"
+            <button t-if="this.shouldShowAiButton"
                 class="btn btn-link p-0 ms-1 text-info o_ai_description_btn align-middle"
                 style="outline: none; box-shadow: none; text-decoration: none;"
                 title="AI Copywriter"
-                t-on-click="onAiDescriptionOpen">
-                <i class="fa fa-pencil me-1"/>AI
+                t-on-click="this.onAiDescriptionOpen">
+                <i class="oi oi-filled me-1" data-icon="edit"/>AI
             </button>
         </xpath>
     </t>
@@ -16,12 +16,12 @@
     <!-- Inherit web.CharField to append AI Copywriter button -->
     <t t-inherit="web.CharField" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_field_input_buttons')]" position="inside">
-            <button t-if="shouldShowAiButton"
+            <button t-if="this.shouldShowAiButton"
                 class="btn btn-link p-0 ms-1 text-info o_ai_description_btn align-middle"
                 style="outline: none; box-shadow: none; text-decoration: none;"
                 title="AI Copywriter"
-                t-on-click="onAiDescriptionOpen">
-                <i class="fa fa-pencil me-1"/>AI
+                t-on-click="this.onAiDescriptionOpen">
+                <i class="oi oi-filled me-1" data-icon="edit"/>AI
             </button>
         </xpath>
     </t>

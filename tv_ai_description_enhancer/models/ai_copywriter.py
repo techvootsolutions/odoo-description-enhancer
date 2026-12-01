@@ -67,9 +67,10 @@ class AiCopywriter(models.TransientModel):
         )
 
         # Get settings parameters
-        get_param = self.env['ir.config_parameter'].sudo().get_param
-        openai_api_key = get_param('tv_ai_description_enhancer.openai_api_key', '')
-        openai_model = get_param('tv_ai_description_enhancer.openai_model', 'gpt-4o-mini')
+        # get_param() was removed in Odoo 20: use the typed getter
+        get_str = self.env['ir.config_parameter'].sudo().get_str
+        openai_api_key = get_str('tv_ai_description_enhancer.openai_api_key')
+        openai_model = get_str('tv_ai_description_enhancer.openai_model') or 'gpt-4o-mini'
 
         if not openai_api_key:
             return {

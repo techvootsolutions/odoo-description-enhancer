@@ -6,32 +6,32 @@
                 <!-- Modes Panel -->
                 <div class="o_ai_modes_buttons d-flex flex-wrap gap-2 mb-3">
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'correct'}"
+                        t-att-class="{'active': this.state.mode === 'correct'}"
                         t-on-click="() => this.generateSuggestions('correct')">
                         Correct
                     </button>
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'shorten'}"
+                        t-att-class="{'active': this.state.mode === 'shorten'}"
                         t-on-click="() => this.generateSuggestions('shorten')">
                         Shorten
                     </button>
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'lengthen'}"
+                        t-att-class="{'active': this.state.mode === 'lengthen'}"
                         t-on-click="() => this.generateSuggestions('lengthen')">
                         Lengthen
                     </button>
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'friendly'}"
+                        t-att-class="{'active': this.state.mode === 'friendly'}"
                         t-on-click="() => this.generateSuggestions('friendly')">
                         Friendly
                     </button>
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'professional'}"
+                        t-att-class="{'active': this.state.mode === 'professional'}"
                         t-on-click="() => this.generateSuggestions('professional')">
                         Professional
                     </button>
                     <button class="btn btn-outline-info"
-                        t-att-class="{'active': state.mode === 'persuasive'}"
+                        t-att-class="{'active': this.state.mode === 'persuasive'}"
                         t-on-click="() => this.generateSuggestions('persuasive')">
                         Persuasive
                     </button>
@@ -40,7 +40,7 @@
                 <!-- Suggestions / Content Area -->
                 <div class="o_ai_suggestions_area position-relative border rounded p-3 bg-light" style="min-height: 220px;">
                     <!-- Loading Spinner -->
-                    <div t-if="state.loading" class="o_ai_loading d-flex flex-column align-items-center justify-content-center position-absolute start-0 end-0 top-0 bottom-0 bg-white bg-opacity-75" style="z-index: 15;">
+                    <div t-if="this.state.loading" class="o_ai_loading d-flex flex-column align-items-center justify-content-center position-absolute start-0 end-0 top-0 bottom-0 bg-white bg-opacity-75" style="z-index: 15;">
                         <div class="spinner-border text-info mb-2" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
@@ -48,24 +48,24 @@
                     </div>
 
                     <!-- Error Alert -->
-                    <div t-if="state.error" class="alert alert-danger mb-0" role="alert">
-                        <i class="fa fa-exclamation-triangle me-2"/>
-                        <span t-esc="state.error"/>
+                    <div t-if="this.state.error" class="alert alert-danger mb-0" role="alert">
+                        <i class="oi me-2" data-icon="warning"/>
+                        <span t-out="this.state.error"/>
                     </div>
 
                     <!-- Suggestions list -->
-                    <div t-if="!state.loading &amp;&amp; !state.error &amp;&amp; state.suggestions.length" class="o_ai_suggestions_list d-flex flex-column gap-3">
-                        <t t-foreach="state.suggestions" t-as="suggestion" t-key="suggestion">
+                    <div t-if="!this.state.loading &amp;&amp; !this.state.error &amp;&amp; this.state.suggestions.length" class="o_ai_suggestions_list d-flex flex-column gap-3">
+                        <t t-foreach="this.state.suggestions" t-as="suggestion" t-key="suggestion">
                             <div class="o_ai_suggestion_item p-3 border rounded cursor-pointer"
-                                t-att-class="{'selected': state.selectedSuggestion === suggestion}"
+                                t-att-class="{'selected': this.state.selectedSuggestion === suggestion}"
                                 t-on-click="() => this.selectSuggestion(suggestion)">
-                                <t t-esc="suggestion"/>
+                                <t t-out="suggestion"/>
                             </div>
                         </t>
                     </div>
 
                     <!-- Empty state -->
-                    <div t-if="!state.loading &amp;&amp; !state.error &amp;&amp; !state.suggestions.length" class="text-center py-4 text-muted">
+                    <div t-if="!this.state.loading &amp;&amp; !this.state.error &amp;&amp; !this.state.suggestions.length" class="text-center py-4 text-muted">
                         No text generated yet. Select a mode above to generate.
                     </div>
                 </div>
@@ -73,10 +73,10 @@
 
             <!-- Footer Buttons -->
             <t t-set-slot="footer">
-                <button class="btn btn-primary px-4" t-att-disabled="!state.selectedSuggestion || state.loading" t-on-click="onInsert">
+                <button class="btn btn-primary px-4" t-att-disabled="!this.state.selectedSuggestion || this.state.loading" t-on-click="this.onInsert">
                     Insert
                 </button>
-                <button class="btn btn-secondary px-4" t-on-click="onCancel">
+                <button class="btn btn-secondary px-4" t-on-click="this.onCancel">
                     Cancel
                 </button>
             </t>
